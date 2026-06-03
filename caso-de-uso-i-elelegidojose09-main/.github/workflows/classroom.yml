@@ -1,0 +1,131 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    
+    # Cachear node_modules
+    - name: Cache node_modules
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-node-
+    
+    - name: Install dependencies
+      run: npm install
+    
+    # Ejercicio 1: Sistema ATM Bancario (33 puntos)
+    - name: Ejercicio 1 - Estructura y actores
+      id: ej1-estructura
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 1 - Estructura y actores
+        command: npm test tests/ejercicio/1-caso-uso-banco-atm.test.js -t "estructura|actores|delimitadores|título|package|izquierda a derecha|rectángulo"
+        timeout: 10
+        max-score: 11
+    
+    - name: Ejercicio 1 - Casos de uso
+      id: ej1-casos-uso
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 1 - Casos de uso
+        command: npm test tests/ejercicio/1-caso-uso-banco-atm.test.js -t "casos de uso|aliases"
+        timeout: 10
+        max-score: 11
+    
+    - name: Ejercicio 1 - Relaciones y sintaxis
+      id: ej1-relaciones
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 1 - Relaciones y sintaxis
+        command: npm test tests/ejercicio/1-caso-uso-banco-atm.test.js -t "Cliente|Banco|conexiones|comentarios|español|estructura requerida"
+        timeout: 10
+        max-score: 11
+    
+    # Ejercicio 2: Perspectiva del Banco (33 puntos)
+    - name: Ejercicio 2 - Estructura y actor
+      id: ej2-estructura
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 2 - Estructura y actor
+        command: npm test tests/ejercicio/2-caso-uso-banco-actor.test.js -t "estructura|actor|delimitadores|título|rectangle|izquierda a derecha"
+        timeout: 10
+        max-score: 11
+    
+    - name: Ejercicio 2 - Casos de uso y aliases
+      id: ej2-casos-uso
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 2 - Casos de uso y aliases
+        command: npm test tests/ejercicio/2-caso-uso-banco-actor.test.js -t "casos de uso|aliases"
+        timeout: 10
+        max-score: 11
+    
+    - name: Ejercicio 2 - Relaciones y notas
+      id: ej2-relaciones
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 2 - Relaciones y notas
+        command: npm test tests/ejercicio/2-caso-uso-banco-actor.test.js -t "conectado|etiquetas|nota|español"
+        timeout: 10
+        max-score: 11
+    
+    # Ejercicio 3: Perspectiva del Técnico (34 puntos)
+    - name: Ejercicio 3 - Estructura y actor
+      id: ej3-estructura
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 3 - Estructura y actor
+        command: npm test tests/ejercicio/3-caso-uso-tecnico.test.js -t "estructura|actor|delimitadores|título|rectangle|izquierda a derecha"
+        timeout: 10
+        max-score: 11
+    
+    - name: Ejercicio 3 - Casos de uso y aliases
+      id: ej3-casos-uso
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 3 - Casos de uso y aliases
+        command: npm test tests/ejercicio/3-caso-uso-tecnico.test.js -t "casos de uso|aliases"
+        timeout: 10
+        max-score: 11
+    
+    - name: Ejercicio 3 - Relaciones y notas
+      id: ej3-relaciones
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Ejercicio 3 - Relaciones y notas
+        command: npm test tests/ejercicio/3-caso-uso-tecnico.test.js -t "conectado|nota|español|múltiples|independiente"
+        timeout: 10
+        max-score: 12
+    
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        EJ1-ESTRUCTURA_RESULTS: "${{steps.ej1-estructura.outputs.result}}"
+        EJ1-CASOS-USO_RESULTS: "${{steps.ej1-casos-uso.outputs.result}}"
+        EJ1-RELACIONES_RESULTS: "${{steps.ej1-relaciones.outputs.result}}"
+        EJ2-ESTRUCTURA_RESULTS: "${{steps.ej2-estructura.outputs.result}}"
+        EJ2-CASOS-USO_RESULTS: "${{steps.ej2-casos-uso.outputs.result}}"
+        EJ2-RELACIONES_RESULTS: "${{steps.ej2-relaciones.outputs.result}}"
+        EJ3-ESTRUCTURA_RESULTS: "${{steps.ej3-estructura.outputs.result}}"
+        EJ3-CASOS-USO_RESULTS: "${{steps.ej3-casos-uso.outputs.result}}"
+        EJ3-RELACIONES_RESULTS: "${{steps.ej3-relaciones.outputs.result}}"
+      with:
+        runners: ej1-estructura,ej1-casos-uso,ej1-relaciones,ej2-estructura,ej2-casos-uso,ej2-relaciones,ej3-estructura,ej3-casos-uso,ej3-relaciones

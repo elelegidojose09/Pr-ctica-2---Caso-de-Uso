@@ -1,0 +1,32 @@
+@startuml
+title Casos de Uso – Técnico
+left to right direction
+actor Técnico
+
+rectangle "Sistema ATM" {
+usecase "Reiniciar Sistema" as UC9
+usecase "Reabastecer Efectivo" as UC10
+usecase "Reportar Falla" as UC11
+usecase "Diagnosticar Hardware" as UC13
+usecase "Actualizar Software" as UC14
+}
+
+Técnico --> UC9
+Técnico --> UC10
+Técnico --> UC11
+Técnico --> UC13
+Técnico --> UC14
+
+note right of UC11
+El sistema puede generar
+alertas automáticas de fallo
+(ej: sin efectivo, error de lector).
+end note
+
+note "Acceso físico\nrequerido\n(con llave o credenciales)." as N2
+N2 .. UC9
+N2 .. UC10
+N2 .. UC13
+
+@enduml
+

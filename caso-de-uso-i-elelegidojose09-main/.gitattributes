@@ -1,0 +1,2 @@
+# Excluir archivo de instrucciones de Copilot de GitHub Classroom
+.github/copilot-instructions.md export-ignore

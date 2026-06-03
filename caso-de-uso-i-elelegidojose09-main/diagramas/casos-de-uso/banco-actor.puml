@@ -1,0 +1,36 @@
+@startuml
+title Casos de Uso – Banco
+
+left to right direction
+
+' Actor principal
+actor Banco
+
+' Sistema ATM
+rectangle "Sistema ATM" {
+
+  ' Casos de uso (en el orden requerido)
+  usecase "Autenticar Usuario" as UC8
+  usecase "Consultar Saldo" as UC2
+  usecase "Transferir Fondos" as UC4
+  usecase "Retirar Efectivo" as UC1
+  usecase "Depositar Fondos" as UC3
+  usecase "Bloquear Tarjeta" as UC12
+}
+
+' Relaciones con etiquetas
+Banco --> UC8 : valida credenciales
+Banco --> UC2 : proporciona saldo
+Banco --> UC4 : autoriza y ejecuta
+Banco --> UC1 : autoriza retiro
+Banco --> UC3 : confirma depósito
+Banco --> UC12 : gestiona bloqueo
+
+' Nota explicativa
+note right of UC12
+El banco bloquea la tarjeta
+si hay 3 intentos fallidos
+de PIN o actividad sospechosa.
+end note
+
+@enduml
